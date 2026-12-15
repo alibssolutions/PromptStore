@@ -1,0 +1,36 @@
+{
+  "description": "Exemplo anonimizado de configuração para transferência de blocos Slice",
+  "boards": [
+    {
+      "name": "ExampleBoard",
+      "url": "https://example.invalid/#/board/REPLACE_WITH_BOARD_ID",
+      "enabled": false
+    }
+  ],
+  "output": {
+    "library_path": "data_output",
+    "file_prefix": "tmd_trf",
+    "file_name": "transfered",
+    "file_ext": ".md"
+  },
+  "extraction": {
+    "timeout_ms": 30000,
+    "wait_for": "networkidle",
+    "textarea_selector": "textarea"
+  },
+  "validation": {
+    "enabled": true,
+    "compare_before_remove": true,
+    "allow_whitespace_diff": true
+  },
+  "removal": {
+    "enabled": true,
+    "auto_confirm": false,
+    "keyboard_method": "ctrl_a_backspace"
+  },
+  "reporting": {
+    "verbose": true,
+    "show_validation_details": true,
+    "open_in_vscode": true
+  }
+}

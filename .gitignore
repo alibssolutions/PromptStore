@@ -1,0 +1,33 @@
+# Conteudo privado/local
+/prompts_priv/
+/ALiBS/
+/lby_01/
+
+# Conteudo de configuracoes locais do projeto
+/configs/**
+
+# Manter as pastas de dados, ignorando todo o conteudo
+/data_input/**
+/data_output/**
+
+# Segredos e configuracao local
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Sistema operacional e editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Logs
+*.log

@@ -1,0 +1,70 @@
+╔════════════════════════════════════════════════════════════════╗
+║          TRANSFER-BOARD-BLOCKS - ESTRUTURA FINAL              ║
+╚════════════════════════════════════════════════════════════════╝
+
+aix-transfer-from-board/
+│
+├── 📄 SKILL.md
+│   └─ Documentação oficial da skill (ponto de entrada)
+│
+├── 📂 docs/
+│   ├── README.md                    (Guia técnico)
+│   ├── IMPLEMENTACAO.md             (Detalhes de implementação)
+│   ├── INDEX.md                     (Índice rápido)
+│   ├── README_ESTRUTURA.md          (Guia de organização)
+│   ├── REORGANIZACAO.md             (Histórico desta reorganização)
+│   └── ESTRUTURA.txt                (Este arquivo)
+│
+├── 📂 scripts/
+│   ├── transfer_from_board.py      ⭐ Script principal (orquestrador)
+│   ├── extract_source_blocks.py            (Extração isolada)
+│   ├── remove_source_blocks.py             (Remoção isolada)
+│   ├── inspect_source_board.py             (Inspeção e debug)
+│   └── run_transfer_from_board.sh                       (Wrapper bash)
+│
+└── 📂 templates/
+    └── 📂 configs/
+        └── transfer-from-board.config.json     (Exemplo anonimizado; não é usado)
+
+Fora da pasta da skill:
+  /configs/                                     (Configuração ativa e estado; ignorados pelo Git)
+  /data_output/                                 (Arquivos transferidos de blocos)
+
+════════════════════════════════════════════════════════════════
+
+🚀 COMO EXECUTAR
+
+Opção 1 - Direto:
+  $ python3.11 scripts/transfer_from_board.py
+
+Opção 2 - Com wrapper:
+  $ ./scripts/run_transfer_from_board.sh
+
+Opção 3 - Com config customizada:
+  $ python3.11 scripts/transfer_from_board.py /caminho/para/outro-arquivo.json
+
+════════════════════════════════════════════════════════════════
+
+📊 RESUMO
+
+✅ Raiz:    1 arquivo  (SKILL.md)
+✅ Docs:    6 arquivos (documentação)
+✅ Scripts: 5 arquivos (código + wrapper)
+✅ Configs: 1 arquivo  (exemplo)
+
+════════════════════════════════════════════════════════════════
+
+✨ Ajustes Realizados
+
+✅ transfer_from_board.py
+   └─ Path atualizado: .parent.parent (estava .parent.parent.parent)
+   └─ Localiza corretamente: data_output/
+
+✅ SKILL.md
+   └─ Atualizado: referências em /scripts/
+
+✅ Nenhum outro ajuste necessário
+   └─ Outros scripts: standalone (sem imports cruzados)
+   └─ run_transfer_from_board.sh: já estava correto
+
+════════════════════════════════════════════════════════════════
