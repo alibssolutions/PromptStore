@@ -14,6 +14,19 @@ Ao invocar esta skill sem fornecer URLs, leia `configs/transfer-from-board.confi
 
 `templates/configs/transfer-from-board.config.json` dentro desta skill é apenas um exemplo anonimizado para consulta; nunca o use como fonte de dados. A configuração ativa fica em `/configs` na raiz do projeto.
 
+## Pré-requisitos e autorização para criar pastas
+
+Antes de iniciar uma transferência, identifique a raiz do projeto e valide que estas pastas existem e são diretórios:
+
+- `/configs` — contém a configuração ativa e o estado privado da sessão Slice.
+- `/data_output` — destino das cópias transferidas.
+
+Verifique também que `/configs/transfer-from-board.config.json` é legível e válido e que `/configs/transfer-from-board.slice-state.json` existe. Não crie pastas ou arquivos silenciosamente, nem use `templates/configs/` como configuração ativa.
+
+Se uma pasta obrigatória estiver ausente ou não for um diretório, interrompa antes de acessar o Slice ou criar arquivos. Informe os caminhos exatos e peça autorização explícita ao usuário para criar somente as pastas ausentes. Sem autorização, não altere o projeto. Após a autorização, crie apenas os caminhos aprovados e valide-os novamente.
+
+Se a configuração ativa estiver ausente ou inválida, não a substitua automaticamente pelo exemplo anonimizado: informe o problema e peça autorização antes de criar ou reparar o arquivo. Se o estado de sessão estiver ausente, peça que o usuário configure a sessão manualmente conforme [docs/README.md](./docs/README.md); nunca crie nem aceite termos do Slice automaticamente.
+
 O script também carrega essa configuração por padrão:
 
 ```bash
@@ -36,7 +49,7 @@ Se o arquivo estiver ausente, a sessão expirar ou o Slice apresentar termos nov
 
 ## Destino e formato dos arquivos
 
-Salve exclusivamente na pasta `./data_output` da raiz do projeto ou em suas subpastas. Se `output.library_path` estiver presente em `configs/transfer-from-board.config.json`, ele deve apontar para a `data_output` da raiz; caminhos relativos são resolvidos a partir da raiz do projeto. Não use ou crie outra pasta `data_output`.
+Salve exclusivamente na pasta `./data_output` da raiz do projeto ou em suas subpastas. Se `output.library_path` estiver presente em `configs/transfer-from-board.config.json`, ele deve apontar para a `data_output` da raiz; caminhos relativos são resolvidos a partir da raiz do projeto. Não crie uma pasta `data_output` ausente sem autorização.
 
 No início do bloco, as diretivas opcionais `folder:` e `filename:` devem ocupar cada uma sua própria linha, em qualquer ordem. Pode haver uma linha em branco entre elas. Uma linha contendo apenas `---`, imediatamente após a última diretiva, encerra as diretivas; o conteúdo começa na linha seguinte:
 

@@ -20,6 +20,7 @@ class TransferToBoardTests(unittest.TestCase):
         self.source = self.root / "source"
         self.source.mkdir()
         self.output = self.root / "data_output"
+        self.output.mkdir()
         self.patcher = patch.object(sys.modules["transfer_from_board"], "DATA_OUTPUT_PATH", self.output)
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
@@ -108,6 +109,45 @@ class TransferToBoardTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.IsolatedAsyncioTestCase):
+    async def test_missing_project_directory_stops_before_browser_or_creation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source"
+            source.mkdir()
+            configs = root / "configs"
+            configs.mkdir()
+            (configs / "config.json").write_text(json.dumps({"boards": []}))
+            state = configs / "state.json"
+            state.write_text("{}")
+            output = root / "data_output"
+            with patch.object(transfer, "PROJECT_ROOT", root):
+                with patch.object(sys.modules["transfer_from_board"], "DATA_OUTPUT_PATH", output):
+                    with patch.object(transfer, "CONFIG", configs / "config.json"):
+                        with patch.object(transfer, "STATE", state):
+                            with patch.object(transfer, "async_playwright") as playwright:
+                                with self.assertRaisesRegex(FileNotFoundError, "data_output"):
+                                    await transfer.transfer(source)
+            self.assertFalse(output.exists())
+            playwright.assert_not_called()
+
+    async def test_missing_source_directory_stops_before_browser(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "configs").mkdir()
+            output = root / "data_output"
+            output.mkdir()
+            config = root / "configs" / "config.json"
+            config.write_text(json.dumps({"boards": []}))
+            state = root / "configs" / "state.json"
+            state.write_text("{}")
+            with patch.object(transfer, "PROJECT_ROOT", root):
+                with patch.object(sys.modules["transfer_from_board"], "DATA_OUTPUT_PATH", output):
+                    with patch.object(transfer, "async_playwright") as playwright:
+                        with self.assertRaisesRegex(FileNotFoundError, "origem"):
+                            await transfer.transfer(root / "missing", config, state)
+            self.assertFalse((root / "missing").exists())
+            playwright.assert_not_called()
+
     async def test_preflight_invalid_file_never_opens_browser(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -123,6 +163,8 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             source = root / "source"
             source.mkdir()
             (source / "a").write_text("a")
+            output = root / "output"
+            output.mkdir()
             state = root / "state.json"
             state.write_text("{}")
             page = SimpleNamespace(reload=AsyncMock(), wait_for_timeout=AsyncMock())
@@ -133,7 +175,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             manager.__aenter__ = AsyncMock(return_value=playwright)
             manager.__aexit__ = AsyncMock(return_value=False)
             errors = io.StringIO()
-            with patch.object(sys.modules["transfer_from_board"], "DATA_OUTPUT_PATH", root / "output"), \
+            with patch.object(sys.modules["transfer_from_board"], "DATA_OUTPUT_PATH", output), \
                     patch.object(transfer, "load_boards", return_value=[("one", "url")]), \
                     patch.object(transfer, "async_playwright", return_value=manager), \
                     patch.object(transfer, "open_board", new_callable=AsyncMock), \
@@ -153,6 +195,8 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             source.mkdir()
             (source / "a").write_text("a")
             (source / "b").write_text("b")
+            output = root / "output"
+            output.mkdir()
             state = root / "state.json"
             state.write_text("{}")
             pages = [
@@ -169,7 +213,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             async def add(page, content, position):
                 page.values.append(content)
 
-            with patch.object(sys.modules["transfer_from_board"], "DATA_OUTPUT_PATH", root / "output"), \
+            with patch.object(sys.modules["transfer_from_board"], "DATA_OUTPUT_PATH", output), \
                     patch.object(transfer, "load_boards", return_value=[("one", "url1"), ("two", "url2")]), \
                     patch.object(transfer, "async_playwright", return_value=manager), \
                     patch.object(transfer, "open_board", new_callable=AsyncMock), \

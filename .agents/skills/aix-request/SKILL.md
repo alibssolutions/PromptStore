@@ -13,6 +13,19 @@ Use this skill when invoked as `/aix-request`. The selected mode controls whethe
 Select the mode explicitly from the command after `/aix-request`. Do not infer a different mode from context.
 Do not execute this command without arguments. If no mode is provided, ask the user to provide `Plan`, `Write <PLAN file or number>`, or `Exec <REQ list>` before taking any action.
 
+## Prerequisite validation and authorization
+
+Before reading or changing plans, requests, or counters for a valid invocation, identify the project root (the user's project/workspace root, not this skill directory) and validate the prerequisites documented in this skill's [docs/README.md](./docs/README.md):
+
+- `configs/` and `configs/request-counters.json`
+- `REQs/PLANS`, `REQs/TODO`, `REQs/DOING`, and `REQs/DONE`
+
+Check that each required directory exists and is a directory, and that the counter file exists, is readable JSON, and contains valid non-negative integer values for all required counters. Do not silently create missing directories, files, or repair invalid data.
+
+If any prerequisite is missing or invalid, stop before doing the requested work. Tell the user exactly which paths need creation or repair and ask for explicit authorization to create or repair only those paths. If authorization is declined or not given, leave the project unchanged. After authorization, create only the approved directories and/or initialize or repair the counter file using the template structure; first reconcile existing records so no identifier is skipped, reused, or duplicated. If safe reconciliation is not possible, ask how to proceed instead of guessing.
+
+The template `templates/configs/request-counters.json` is reference material, not a live counter. Never read or modify it as the project's active source of truth.
+
 ### `Plan`
 
 - Use the information discussed in the chat to create one PLAN document, following this skill's naming, counter, structure, and status rules.

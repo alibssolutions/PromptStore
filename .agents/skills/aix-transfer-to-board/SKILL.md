@@ -12,7 +12,11 @@ Ao invocar `/aix-transfer-to-board`, receba uma pasta de origem como parâmetro.
 python3.11 .agents/skills/aix-transfer-to-board/scripts/transfer_to_board.py "PASTA"
 ```
 
-O script usa os quadros habilitados e a sessão da skill `aix-transfer-from-board`. Se a sessão estiver ausente, expirada ou apresentar termos, não os aceite automaticamente: solicite ao usuário que configure a sessão conforme a documentação da skill existente.
+Antes de executar, valide os pré-requisitos documentados no [README.md](./docs/README.md): a pasta de origem informada deve existir; `configs/` e `data_output/` devem existir na raiz do projeto; `configs/transfer-from-board.config.json` deve estar presente e válido; e `configs/transfer-from-board.slice-state.json` deve existir. O script também valida esses caminhos e para antes de acessar o Slice quando algum estiver ausente ou inválido.
+
+Se uma pasta obrigatória do projeto estiver ausente ou não for um diretório, interrompa e peça autorização explícita para criar somente os caminhos indicados. Não execute o script nem crie pastas silenciosamente. Se a pasta de origem estiver ausente, peça ao usuário que confirme o caminho ou autorize sua criação; uma pasta de origem recém-criada estará vazia e não terá arquivos para enviar. Se a configuração estiver ausente ou inválida, peça autorização antes de criar ou reparar o arquivo e obtenha os dados reais dos quadros; não use o exemplo anonimizado como configuração ativa. Se o estado de sessão estiver ausente, solicite que o usuário configure a sessão manualmente conforme a documentação da skill de retorno. Nunca aceite termos automaticamente.
+
+O script usa os quadros habilitados e a sessão da skill `aix-transfer-from-board`.
 
 Todos os arquivos comuns da pasta e das subpastas, inclusive ocultos, são incluídos; links simbólicos não são seguidos. Por isso, a pasta pode conter segredos: não acrescente exclusões silenciosas. A origem não é alterada. Subpastas vazias não geram cartões.
 

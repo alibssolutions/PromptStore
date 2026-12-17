@@ -27,8 +27,6 @@ class TransferBoardBlocks:
     def __init__(self, state_path: Path = None):
         """Initialize transfer manager."""
         self.data_output_path = DATA_OUTPUT_PATH
-        
-        self.data_output_path.mkdir(parents=True, exist_ok=True)
         self.name_prefix = "transfered"
         self.state_path = state_path or (
             PROJECT_ROOT / "configs" / "transfer-from-board.slice-state.json"
@@ -361,6 +359,19 @@ async def main():
         print("Error: provide at most one configuration file.")
         sys.exit(2)
 
+    missing_directories = [
+        path for path in (PROJECT_ROOT / "configs", DATA_OUTPUT_PATH)
+        if not path.is_dir()
+    ]
+    if missing_directories:
+        paths = "\n".join(f"  - {path}" for path in missing_directories)
+        print(
+            "Error: required project directories are missing or are not directories:\n"
+            f"{paths}\n"
+            "Ask the user for authorization before creating them."
+        )
+        sys.exit(1)
+
     try:
         with config_file.open(encoding="utf-8") as file:
             config = json.load(file)
@@ -373,6 +384,14 @@ async def main():
 
     if not isinstance(config, dict):
         print(f"Error: config must contain a JSON object: {config_file}")
+        sys.exit(1)
+
+    state_path = PROJECT_ROOT / "configs" / "transfer-from-board.slice-state.json"
+    if not state_path.is_file():
+        print(
+            f"Error: Slice session state is missing: {state_path}. "
+            "Ask the user to configure the session manually; do not create or accept terms automatically."
+        )
         sys.exit(1)
 
     configured_boards = config.get("boards")

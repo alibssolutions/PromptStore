@@ -14,11 +14,39 @@ SKILL_ROOT = Path(__file__).resolve().parents[1]
 FROM_ROOT = SKILL_ROOT.parent / "aix-transfer-from-board"
 sys.path.insert(0, str(FROM_ROOT / "scripts"))
 
+import transfer_from_board
 from transfer_from_board import PROJECT_ROOT, TransferBoardBlocks, async_playwright
 from playwright.async_api import Error as PlaywrightError
 
 CONFIG = PROJECT_ROOT / "configs" / "transfer-from-board.config.json"
 STATE = PROJECT_ROOT / "configs" / "transfer-from-board.slice-state.json"
+
+
+def validate_prerequisites(folder: Path, config_path: Path, state_path: Path) -> None:
+    required_directories = [
+        PROJECT_ROOT / "configs",
+        transfer_from_board.DATA_OUTPUT_PATH,
+        folder.expanduser().absolute(),
+    ]
+    invalid = [
+        path for path in required_directories
+        if path.is_symlink() or not path.is_dir()
+    ]
+    if invalid:
+        paths = "\n".join(f"  - {path}" for path in invalid)
+        raise FileNotFoundError(
+            "Diretórios pré-requisito ausentes, inválidos ou links simbólicos:\n"
+            f"{paths}\n"
+            "Peça autorização antes de criar pastas do projeto; confirme ou peça autorização "
+            "para criar a pasta de origem."
+        )
+    if not config_path.is_file():
+        raise FileNotFoundError(f"Configuração ativa ausente: {config_path}")
+    if not state_path.is_file():
+        raise FileNotFoundError(
+            f"Estado da sessão Slice ausente: {state_path}. "
+            "Peça ao usuário que configure a sessão manualmente."
+        )
 
 
 @dataclass(frozen=True)
@@ -176,11 +204,10 @@ async def add_card(page, content: str, position: tuple[float, float]) -> None:
 
 
 async def transfer(folder: Path, config_path: Path = CONFIG, state_path: Path = STATE) -> None:
+    validate_prerequisites(folder, config_path, state_path)
     parser = TransferBoardBlocks(state_path)
     files = collect_files(folder, parser)
     boards = load_boards(config_path)
-    if not state_path.is_file():
-        raise FileNotFoundError(f"Estado da sessão Slice ausente: {state_path}")
     print(f"Pré-validados {len(files)} arquivo(s); links simbólicos ignorados.", flush=True)
     if not files:
         return

@@ -166,6 +166,7 @@ class TransferTests(unittest.IsolatedAsyncioTestCase):
             with patch.object(transfer, "DATA_OUTPUT_PATH", data_output):
                 manager = transfer.TransferBoardBlocks()
                 outside = Path(directory) / "outside"
+                data_output.mkdir(parents=True)
                 outside.mkdir()
                 (data_output / "link").symlink_to(outside, target_is_directory=True)
                 for source in (
@@ -247,6 +248,8 @@ class TransferTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             project_root = Path(directory)
             (project_root / "configs").mkdir()
+            (project_root / "data_output").mkdir()
+            (project_root / "configs" / "transfer-from-board.slice-state.json").write_text("{}")
             (project_root / "configs" / "transfer-from-board.config.json").write_text(json.dumps({
                 "boards": [{"name": "board", "url": "https://example.test", "enabled": True}],
                 "output": {"library_path": "data_output"},
@@ -259,6 +262,39 @@ class TransferTests(unittest.IsolatedAsyncioTestCase):
                         ) as process:
                             await transfer.main()
             process.assert_awaited_once()
+
+    async def test_main_rejects_missing_required_directory_without_creating_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project_root = Path(directory)
+            (project_root / "configs").mkdir()
+            (project_root / "configs" / "transfer-from-board.config.json").write_text("{}")
+            data_output = project_root / "data_output"
+            with patch.object(transfer, "PROJECT_ROOT", project_root):
+                with patch.object(transfer, "DATA_OUTPUT_PATH", data_output):
+                    with patch.object(sys, "argv", ["transfer_from_board.py"]):
+                        with self.assertRaises(SystemExit) as error:
+                            await transfer.main()
+            self.assertEqual(error.exception.code, 1)
+            self.assertFalse(data_output.exists())
+
+    async def test_main_rejects_missing_session_state_before_processing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project_root = Path(directory)
+            (project_root / "configs").mkdir()
+            (project_root / "data_output").mkdir()
+            (project_root / "configs" / "transfer-from-board.config.json").write_text(json.dumps({
+                "boards": [{"name": "board", "url": "https://example.test", "enabled": True}],
+            }))
+            with patch.object(transfer, "PROJECT_ROOT", project_root):
+                with patch.object(transfer, "DATA_OUTPUT_PATH", project_root / "data_output"):
+                    with patch.object(sys, "argv", ["transfer_from_board.py"]):
+                        with patch.object(
+                            transfer.TransferBoardBlocks, "process_boards", new_callable=AsyncMock
+                        ) as process:
+                            with self.assertRaises(SystemExit) as error:
+                                await transfer.main()
+            self.assertEqual(error.exception.code, 1)
+            process.assert_not_awaited()
 
     async def test_default_session_state_uses_project_configs(self):
         with tempfile.TemporaryDirectory() as directory:

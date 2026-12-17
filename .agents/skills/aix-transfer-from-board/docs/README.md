@@ -98,9 +98,24 @@ tags:
 
 ## Configuração
 
+### Pré-requisitos de pastas
+
+Na raiz do projeto que usa a skill, devem existir:
+
+```text
+configs/
+data_output/
+```
+
+`configs/` guarda os arquivos locais `transfer-from-board.config.json` e `transfer-from-board.slice-state.json`; `data_output/` recebe as cópias. O script principal verifica essas pastas antes de iniciar e não cria uma pasta ausente. Se algum caminho obrigatório estiver ausente ou não for um diretório, a skill deve parar e pedir autorização explícita para criar somente o caminho indicado. Se a autorização não for dada, o projeto permanece inalterado.
+
+A configuração ativa deve estar em `configs/transfer-from-board.config.json` e o estado privado em `configs/transfer-from-board.slice-state.json`. O JSON em `templates/configs/` é apenas exemplo anonimizado, nunca uma fonte de dados. Não crie nem substitua a configuração ativa sem autorização; não gere o estado de sessão nem aceite termos automaticamente.
+
+O arquivo de configuração deve ser JSON válido e conter ao menos um quadro habilitado em `boards`. Se estiver ausente, inválido ou não tiver quadros habilitados, interrompa a transferência e informe o problema.
+
 ### Variáveis de ambiente
 
-O destino é sempre a pasta `data_output/` da raiz do projeto ou suas subpastas. A chave `output.library_path` mantém o nome anterior por compatibilidade e, quando presente, deve apontar para a raiz de `data_output`; caminhos relativos são resolvidos a partir da raiz do projeto, e qualquer outro destino é rejeitado.
+O destino é sempre a pasta existente `data_output/` da raiz do projeto ou suas subpastas. A chave `output.library_path` mantém o nome anterior por compatibilidade e, quando presente, deve apontar para a raiz de `data_output`; caminhos relativos são resolvidos a partir da raiz do projeto, e qualquer outro destino é rejeitado.
 
 ### Arquivo de configuração JSON
 
