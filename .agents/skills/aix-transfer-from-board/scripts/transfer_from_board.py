@@ -368,7 +368,7 @@ async def main():
         print(
             "Error: required project directories are missing or are not directories:\n"
             f"{paths}\n"
-            "Ask the user for authorization before creating them."
+            "Run scripts/setup.py from either transfer skill, then complete its manual steps."
         )
         sys.exit(1)
 

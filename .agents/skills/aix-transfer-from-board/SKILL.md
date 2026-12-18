@@ -14,18 +14,22 @@ Ao invocar esta skill sem fornecer URLs, leia `configs/transfer-from-board.confi
 
 `templates/configs/transfer-from-board.config.json` dentro desta skill é apenas um exemplo anonimizado para consulta; nunca o use como fonte de dados. A configuração ativa fica em `/configs` na raiz do projeto.
 
-## Pré-requisitos e autorização para criar pastas
+## Preparação e pré-requisitos
 
-Antes de iniciar uma transferência, identifique a raiz do projeto e valide que estas pastas existem e são diretórios:
+Para preparar as duas skills, execute uma vez, na raiz do projeto:
+
+```bash
+python3.11 .agents/skills/aix-transfer-from-board/scripts/setup.py
+```
+
+O setup cria `configs/`, `data_output/` e uma configuração inicial vazia quando ausentes, preserva arquivos existentes e informa as configurações manuais pendentes. A execução explícita do setup autoriza apenas essas criações. Não cria nem autentica a sessão Slice.
+
+Antes de iniciar uma transferência, valide que estas pastas existem e são diretórios:
 
 - `/configs` — contém a configuração ativa e o estado privado da sessão Slice.
 - `/data_output` — destino das cópias transferidas.
 
-Verifique também que `/configs/transfer-from-board.config.json` é legível e válido e que `/configs/transfer-from-board.slice-state.json` existe. Não crie pastas ou arquivos silenciosamente, nem use `templates/configs/` como configuração ativa.
-
-Se uma pasta obrigatória estiver ausente ou não for um diretório, interrompa antes de acessar o Slice ou criar arquivos. Informe os caminhos exatos e peça autorização explícita ao usuário para criar somente as pastas ausentes. Sem autorização, não altere o projeto. Após a autorização, crie apenas os caminhos aprovados e valide-os novamente.
-
-Se a configuração ativa estiver ausente ou inválida, não a substitua automaticamente pelo exemplo anonimizado: informe o problema e peça autorização antes de criar ou reparar o arquivo. Se o estado de sessão estiver ausente, peça que o usuário configure a sessão manualmente conforme [docs/README.md](./docs/README.md); nunca crie nem aceite termos do Slice automaticamente.
+Verifique também que `/configs/transfer-from-board.config.json` é legível, válido e contém ao menos um quadro habilitado, e que `/configs/transfer-from-board.slice-state.json` existe. Se faltar algum pré-requisito, interrompa antes de acessar o Slice e indique o setup e as etapas manuais. Não execute o setup silenciosamente nem sobrescreva configurações inválidas. Configure a sessão manualmente conforme [docs/README.md](./docs/README.md); nunca crie nem aceite termos automaticamente.
 
 O script também carrega essa configuração por padrão:
 

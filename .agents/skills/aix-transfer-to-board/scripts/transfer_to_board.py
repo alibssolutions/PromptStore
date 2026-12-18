@@ -37,8 +37,8 @@ def validate_prerequisites(folder: Path, config_path: Path, state_path: Path) ->
         raise FileNotFoundError(
             "Diretórios pré-requisito ausentes, inválidos ou links simbólicos:\n"
             f"{paths}\n"
-            "Peça autorização antes de criar pastas do projeto; confirme ou peça autorização "
-            "para criar a pasta de origem."
+            "Execute scripts/setup.py de uma das skills para preparar o projeto; "
+            "confirme ou peça autorização para criar a pasta de origem."
         )
     if not config_path.is_file():
         raise FileNotFoundError(f"Configuração ativa ausente: {config_path}")

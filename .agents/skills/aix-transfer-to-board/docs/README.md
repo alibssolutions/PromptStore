@@ -2,6 +2,14 @@
 
 ## Pré-requisitos
 
+Para preparar as duas skills, execute na raiz do projeto:
+
+```bash
+python3.11 .agents/skills/aix-transfer-to-board/scripts/setup.py
+```
+
+O setup idêntico da skill de retorno também pode ser usado. Ele cria as pastas e a configuração inicial ausentes, preserva arquivos existentes e informa as configurações manuais pendentes. A configuração inicial tem `boards` vazio: forneça nomes e URLs reais e habilite ao menos um quadro. O setup não cria sessão vazia, não faz login nem aceita termos. Corrija manualmente configurações existentes inválidas.
+
 Antes de enviar arquivos, devem existir:
 
 ```text
@@ -14,9 +22,9 @@ data_output/
 
 A origem precisa ser uma pasta real existente, não um link simbólico. `configs/` contém os quadros habilitados e o estado privado de sessão; `data_output/` é usado para validar que os caminhos dos cartões enviados podem ser reconstruídos pela skill de retorno. O `.gitignore` da raiz deve ignorar todo o conteúdo de `configs/`.
 
-O script valida as pastas do projeto e a pasta de origem antes de ler os arquivos ou abrir o navegador, e não cria diretórios ausentes. Se faltar uma pasta obrigatória do projeto, a skill deve parar e pedir autorização explícita para criar somente o caminho ausente. Se a pasta de origem não existir, peça ao usuário para corrigir o caminho ou autorizar sua criação; uma pasta criada estará vazia e não haverá arquivos para enviar.
+O script de transferência valida as pastas do projeto e a pasta de origem antes de ler os arquivos ou abrir o navegador, e não cria diretórios ausentes. Se a pasta de origem não existir, corrija o caminho ou crie-a separadamente; uma pasta criada estará vazia e não haverá arquivos para enviar.
 
-A configuração ativa precisa ser JSON válido com ao menos um quadro habilitado. Se ela estiver ausente ou inválida, peça autorização antes de criar ou reparar o arquivo e obtenha os dados reais dos quadros. O exemplo em `aix-transfer-from-board/templates/configs/` é apenas ilustrativo e não pode ser usado como configuração ativa. Se o estado da sessão estiver ausente, solicite configuração manual; nunca gere sessão nem aceite termos automaticamente.
+A configuração ativa precisa ser JSON válido com ao menos um quadro habilitado. O exemplo em `aix-transfer-from-board/templates/configs/` é apenas ilustrativo e não pode ser usado como configuração ativa. Se o estado da sessão estiver ausente, configure-o manualmente conforme a [documentação da skill de retorno](../../aix-transfer-from-board/docs/README.md#sessão-do-slice).
 
 ## Uso
 
